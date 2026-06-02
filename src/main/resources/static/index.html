@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>银行账户管理系统</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, "Microsoft YaHei", sans-serif;
+            background: #f5f6f8;
+            color: #222;
+        }
+
+        header {
+            background: #1f2937;
+            color: white;
+            padding: 20px 40px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        header p {
+            margin: 8px 0 0;
+            color: #d1d5db;
+            font-size: 14px;
+        }
+
+        .container {
+            padding: 24px 40px;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .card h2 {
+            margin-top: 0;
+            font-size: 18px;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 6px;
+            color: #374151;
+        }
+
+        input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 9px 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        button {
+            padding: 9px 16px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .result-box {
+            margin: 0 40px 30px;
+            background: #111827;
+            color: #e5e7eb;
+            border-radius: 12px;
+            padding: 18px;
+            white-space: pre-wrap;
+            min-height: 120px;
+            font-family: Consolas, monospace;
+            font-size: 14px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 14px;
+            font-size: 14px;
+        }
+
+        th, td {
+            border: 1px solid #e5e7eb;
+            padding: 8px;
+            text-align: left;
+        }
+
+        th {
+            background: #f3f4f6;
+        }
+
+        .hint {
+            font-size: 13px;
+            color: #6b7280;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>银行账户管理系统</h1>
+    <p>纯 HTML + JavaScript 页面，通过 fetch 调用 Spring Boot 后端接口</p>
+</header>
+
+<div class="container">
+
+    <div class="card">
+        <h2>开户</h2>
+        <div class="form-group">
+            <label>用户名</label>
+            <input id="createUsername" placeholder="例如：张三">
+        </div>
+        <div class="form-group">
+            <label>初始余额</label>
+            <input id="createInitialBalance" type="number" placeholder="例如：1000">
+        </div>
+        <button onclick="createAccount()">开户</button>
+        <div class="hint">调用接口：POST /accounts</div>
+    </div>
+
+    <div class="card">
+        <h2>查询账户</h2>
+        <div class="form-group">
+            <label>账号</label>
+            <input id="queryAccountNo" placeholder="例如：AC1779097058974">
+        </div>
+        <button onclick="queryAccount()">查询账户</button>
+        <div class="hint">调用接口：GET /accounts/{accountNo}</div>
+    </div>
+
+    <div class="card">
+        <h2>存款</h2>
+        <div class="form-group">
+            <label>账号</label>
+            <input id="depositAccountNo" placeholder="请输入账号">
+        </div>
+        <div class="form-group">
+            <label>存款金额</label>
+            <input id="depositAmount" type="number" placeholder="例如：500">
+        </div>
+        <button onclick="deposit()">存款</button>
+        <div class="hint">调用接口：POST /accounts/{accountNo}/deposit</div>
+    </div>
+
+    <div class="card">
+        <h2>取款</h2>
+        <div class="form-group">
+            <label>账号</label>
+            <input id="withdrawAccountNo" placeholder="请输入账号">
+        </div>
+        <div class="form-group">
+            <label>取款金额</label>
+            <input id="withdrawAmount" type="number" placeholder="例如：200">
+        </div>
+        <button onclick="withdraw()">取款</button>
+        <div class="hint">调用接口：POST /accounts/{accountNo}/withdraw</div>
+    </div>
+
+    <div class="card full-width">
+        <h2>转账</h2>
+        <div class="form-group">
+            <label>转出账号</label>
+            <input id="fromAccountNo" placeholder="请输入转出账号">
+        </div>
+        <div class="form-group">
+            <label>转入账号</label>
+            <input id="toAccountNo" placeholder="请输入转入账号">
+        </div>
+        <div class="form-group">
+            <label>转账金额</label>
+            <input id="transferAmount" type="number" placeholder="例如：300">
+        </div>
+        <button onclick="transfer()">转账</button>
+        <div class="hint">调用接口：POST /accounts/transfer</div>
+    </div>
+
+    <div class="card full-width">
+        <h2>查询交易流水</h2>
+        <div class="form-group">
+            <label>账号</label>
+            <input id="recordsAccountNo" placeholder="请输入账号">
+        </div>
+        <button onclick="queryRecords()">查询流水</button>
+        <div class="hint">调用接口：GET /accounts/{accountNo}/records</div>
+
+        <table id="recordsTable" style="display: none;">
+            <thead>
+            <tr>
+                <th>流水号</th>
+                <th>账号</th>
+                <th>对方账号</th>
+                <th>类型</th>
+                <th>金额</th>
+                <th>交易后余额</th>
+                <th>备注</th>
+                <th>交易时间</th>
+            </tr>
+            </thead>
+            <tbody id="recordsTableBody"></tbody>
+        </table>
+    </div>
+
+</div>
+
+<div class="result-box" id="resultBox">
+    这里会显示接口返回结果。
+</div>
+
+<script>
+    function showResult(data) {
+        const resultBox = document.getElementById("resultBox");
+        resultBox.textContent = JSON.stringify(data, null, 2);
+    }
+
+    function showError(error) {
+        const resultBox = document.getElementById("resultBox");
+        resultBox.textContent = "请求失败：\n" + error;
+    }
+
+    async function request(url, options = {}) {
+        const response = await fetch(url, options);
+        const text = await response.text();
+
+        try {
+            return JSON.parse(text);
+        } catch (e) {
+            return text;
+        }
+    }
+
+    async function createAccount() {
+        const username = document.getElementById("createUsername").value;
+        const initialBalance = document.getElementById("createInitialBalance").value;
+
+        const body = {
+            username: username,
+            initialBalance: Number(initialBalance)
+        };
+
+        try {
+            const data = await request("/accounts", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(body)
+            });
+            showResult(data);
+        } catch (error) {
+            showError(error);
+        }
+    }
+
+    async function queryAccount() {
+        const accountNo = document.getElementById("queryAccountNo").value;
+
+        try {
+            const data = await request("/accounts/" + encodeURIComponent(accountNo), {
+                method: "GET"
+            });
+            showResult(data);
+        } catch (error) {
+            showError(error);
+        }
+    }
+
+    async function deposit() {
+        const accountNo = document.getElementById("depositAccountNo").value;
+        const amount = document.getElementById("depositAmount").value;
+
+        const body = {
+            amount: Number(amount)
+        };
+
+        try {
+            const data = await request("/accounts/" + encodeURIComponent(accountNo) + "/deposit", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(body)
+            });
+            showResult(data);
+        } catch (error) {
+            showError(error);
+        }
+    }
+
+    async function withdraw() {
+        const accountNo = document.getElementById("withdrawAccountNo").value;
+        const amount = document.getElementById("withdrawAmount").value;
+
+        const body = {
+            amount: Number(amount)
+        };
+
+        try {
+            const data = await request("/accounts/" + encodeURIComponent(accountNo) + "/withdraw", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(body)
+            });
+            showResult(data);
+        } catch (error) {
+            showError(error);
+        }
+    }
+
+    async function transfer() {
+        const fromAccountNo = document.getElementById("fromAccountNo").value;
+        const toAccountNo = document.getElementById("toAccountNo").value;
+        const amount = document.getElementById("transferAmount").value;
+
+        const body = {
+            fromAccountNo: fromAccountNo,
+            toAccountNo: toAccountNo,
+            amount: Number(amount)
+        };
+
+        try {
+            const data = await request("/accounts/transfer", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(body)
+            });
+            showResult(data);
+        } catch (error) {
+            showError(error);
+        }
+    }
+
+    async function queryRecords() {
+        const accountNo = document.getElementById("recordsAccountNo").value;
+
+        try {
+            const data = await request("/accounts/" + encodeURIComponent(accountNo) + "/records", {
+                method: "GET"
+            });
+
+            showResult(data);
+            renderRecordsTable(data);
+        } catch (error) {
+            showError(error);
+        }
+    }
+
+    function renderRecordsTable(response) {
+        const table = document.getElementById("recordsTable");
+        const tbody = document.getElementById("recordsTableBody");
+
+        tbody.innerHTML = "";
+
+        if (!response || response.code !== 200 || !Array.isArray(response.data)) {
+            table.style.display = "none";
+            return;
+        }
+
+        table.style.display = "table";
+
+        response.data.forEach(record => {
+            const tr = document.createElement("tr");
+
+            tr.innerHTML = `
+                <td>${record.recordNo || ""}</td>
+                <td>${record.accountNo || ""}</td>
+                <td>${record.targetAccountNo || ""}</td>
+                <td>${record.type || ""}</td>
+                <td>${record.amount || ""}</td>
+                <td>${record.balanceAfter || ""}</td>
+                <td>${record.remark || ""}</td>
+                <td>${record.createdTime || ""}</td>
+            `;
+
+            tbody.appendChild(tr);
+        });
+    }
+</script>
+
+</body>
+</html>
