@@ -1,5 +1,6 @@
 package org.example.bank.controller;
 
+import lombok.RequiredArgsConstructor;
 import org.example.bank.common.Result;
 import org.example.bank.dto.AmountRequest;
 import org.example.bank.dto.CreateAccountRequest;
@@ -13,13 +14,10 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/accounts")
+@RequiredArgsConstructor
 public class AccountController {
 
     private final AccountService accountService;
-
-    public AccountController(AccountService accountService) {
-        this.accountService = accountService;
-    }
 
     @PostMapping
     public Result<AccountVO> createAccount(@RequestBody CreateAccountRequest request) {
