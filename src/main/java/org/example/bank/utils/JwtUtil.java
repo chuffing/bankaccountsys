@@ -23,6 +23,10 @@ public class JwtUtil {
         return Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
     }
 
+    // 创建一个 JWT
+    // 把用户 ID、用户名、角色、签发时间和过期时间写进去
+    // 再使用服务器的 secret 和 HS256 算法盖上防伪签名
+    // 最后转换成字符串返回。
     public String generateToken(Long userId, String username, String role) {
         Date now = new Date();
         Date expiration = new Date(now.getTime() + expire);
@@ -44,6 +48,7 @@ public class JwtUtil {
                 .parseSignedClaims(token)
                 .getPayload();
     }
+
 
     public Long getUserId(String token) {
         Claims claims = parseToken(token);

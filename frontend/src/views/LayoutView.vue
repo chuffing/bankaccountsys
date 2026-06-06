@@ -11,11 +11,30 @@
 
       <nav class="menu">
         <RouterLink to="/dashboard">系统首页</RouterLink>
-        <RouterLink to="/account/create">开户管理</RouterLink>
-        <RouterLink to="/account/query">账户查询</RouterLink>
-        <RouterLink to="/account/money">存取款业务</RouterLink>
-        <RouterLink to="/transfer">转账业务</RouterLink>
-        <RouterLink to="/records">交易流水</RouterLink>
+
+        <RouterLink v-if="canManageMoney" to="/account/create">
+          开户管理
+        </RouterLink>
+
+        <RouterLink to="/account/query">
+          账户查询
+        </RouterLink>
+
+        <RouterLink v-if="canManageMoney" to="/account/money">
+          存取款业务
+        </RouterLink>
+
+        <RouterLink v-if="canManageMoney" to="/transfer">
+          转账业务
+        </RouterLink>
+
+        <RouterLink to="/records">
+          交易流水
+        </RouterLink>
+
+        <RouterLink v-if="isAdmin" to="/users/create">
+          用户管理
+        </RouterLink>
       </nav>
     </aside>
 
@@ -64,6 +83,19 @@ const userInfo = computed(() => {
     return {}
   }
 })
+
+const role = computed(() => userInfo.value.role)
+
+const isAdmin = computed(() => role.value === 'ADMIN')
+
+const isTeller = computed(() => role.value === 'TELLER')
+
+const isUser = computed(() => role.value === 'USER')
+
+const canManageMoney = computed(() => isAdmin.value || isTeller.value)
+
+const canManageAccountStatus = computed(() => isAdmin.value)
+
 
 function handleLogout() {
   localStorage.removeItem('token')

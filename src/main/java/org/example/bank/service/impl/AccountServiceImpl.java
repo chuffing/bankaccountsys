@@ -5,6 +5,7 @@ import org.example.bank.dto.CreateAccountRequest;
 import org.example.bank.dto.TransferRequest;
 import org.example.bank.entity.Account;
 import org.example.bank.entity.TransactionRecord;
+import org.example.bank.exception.BusinessException;
 import org.example.bank.mapper.AccountMapper;
 import org.example.bank.mapper.TransactionRecordMapper;
 import org.example.bank.service.AccountService;
@@ -33,7 +34,7 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public AccountVO createAccount(CreateAccountRequest request) {
         if (request.getUsername() == null || request.getUsername().trim().isEmpty()) {
-            throw new RuntimeException("用户名不能为空");
+            throw new BusinessException("用户名不能为空");
         }
 
         BigDecimal initialBalance = request.getInitialBalance();
@@ -42,7 +43,7 @@ public class AccountServiceImpl implements AccountService {
         }
 
         if (initialBalance.compareTo(BigDecimal.ZERO) < 0) {
-            throw new RuntimeException("初始金额不能小于0");
+            throw new BusinessException("初始金额不能小于0");
         }
 
         Account account = new Account();
@@ -63,7 +64,7 @@ public class AccountServiceImpl implements AccountService {
         Account account = accountMapper.selectByAccountNo(accountNo);
 
         if (account == null) {
-            throw new RuntimeException("账户不存在");
+            throw new BusinessException("账户不存在");
         }
 
         return toVO(account);
@@ -88,21 +89,21 @@ public class AccountServiceImpl implements AccountService {
         Account account = accountMapper.selectByAccountNo(accountNo);
 
         if (account == null) {
-            throw new RuntimeException("账户不存在");
+            throw new BusinessException("账户不存在");
         }
 
         if (!Integer.valueOf(1).equals(account.getStatus())) {
-            throw new RuntimeException("账户状态异常，不能存款");
+            throw new BusinessException("账户状态异常，不能存款");
         }
 
         BigDecimal amount = request.getAmount();
 
         if (amount == null) {
-            throw new RuntimeException("存款金额不能为空");
+            throw new BusinessException("存款金额不能为空");
         }
 
         if (amount.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new RuntimeException("存款金额必须大于0");
+            throw new BusinessException("存款金额必须大于0");
         }
 
         BigDecimal newBalance = account.getBalance().add(amount);
@@ -114,7 +115,7 @@ public class AccountServiceImpl implements AccountService {
         int rows = accountMapper.updateBalanceByAccountNo(account);
 
         if (rows != 1) {
-            throw new RuntimeException("存款失败");
+            throw new BusinessException("存款失败");
         }
 
         TransactionRecord record = buildTransactionRecord(
@@ -136,25 +137,25 @@ public class AccountServiceImpl implements AccountService {
         Account account = accountMapper.selectByAccountNo(accountNo);
 
         if (account == null) {
-            throw new RuntimeException("账户不存在");
+            throw new BusinessException("账户不存在");
         }
 
         if (!Integer.valueOf(1).equals(account.getStatus())) {
-            throw new RuntimeException("账户状态异常，不能取款");
+            throw new BusinessException("账户状态异常，不能取款");
         }
 
         BigDecimal amount = amountRequest.getAmount();
 
         if (amount == null) {
-            throw new RuntimeException("取款金额不能为空");
+            throw new BusinessException("取款金额不能为空");
         }
 
         if (amount.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new RuntimeException("取款金额必须大于0");
+            throw new BusinessException("取款金额必须大于0");
         }
 
         if (account.getBalance().compareTo(amount) < 0) {
-            throw new RuntimeException("余额不足");
+            throw new BusinessException("余额不足");
         }
 
         BigDecimal newBalance = account.getBalance().subtract(amount);
@@ -165,7 +166,7 @@ public class AccountServiceImpl implements AccountService {
         int rows = accountMapper.updateBalanceByAccountNo(account);
 
         if (rows != 1) {
-            throw new RuntimeException("取款失败");
+            throw new BusinessException("取款失败");
         }
 
         TransactionRecord record = buildTransactionRecord(
@@ -187,7 +188,7 @@ public class AccountServiceImpl implements AccountService {
         Account account = accountMapper.selectByAccountNo(accountNo);
 
         if (account == null) {
-            throw new RuntimeException("账户不存在");
+            throw new BusinessException("账户不存在");
         }
 
         List<TransactionRecord> records = transactionRecordMapper.selectByAccountNo(accountNo);
@@ -208,45 +209,45 @@ public class AccountServiceImpl implements AccountService {
         BigDecimal amount = request.getAmount();
 
         if (fromAccountNo == null || fromAccountNo.trim().isEmpty()) {
-            throw new RuntimeException("转出账号不能为空");
+            throw new BusinessException("转出账号不能为空");
         }
 
         if (toAccountNo == null || toAccountNo.trim().isEmpty()) {
-            throw new RuntimeException("转入账号不能为空");
+            throw new BusinessException("转入账号不能为空");
         }
 
         if (fromAccountNo.equals(toAccountNo)) {
-            throw new RuntimeException("转出账号和转入账号不能相同");
+            throw new BusinessException("转出账号和转入账号不能相同");
         }
 
         if (amount == null) {
-            throw new RuntimeException("转账金额不能为空");
+            throw new BusinessException("转账金额不能为空");
         }
 
         if (amount.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new RuntimeException("转账金额必须大于0");
+            throw new BusinessException("转账金额必须大于0");
         }
 
         Account fromAccount = accountMapper.selectByAccountNo(fromAccountNo);
         if (fromAccount == null) {
-            throw new RuntimeException("转出账户不存在");
+            throw new BusinessException("转出账户不存在");
         }
 
         Account toAccount = accountMapper.selectByAccountNo(toAccountNo);
         if (toAccount == null) {
-            throw new RuntimeException("转入账户不存在");
+            throw new BusinessException("转入账户不存在");
         }
 
         if(!Integer.valueOf(1).equals(fromAccount.getStatus())) {
-            throw new RuntimeException("转出账户状态异常，不能转账");
+            throw new BusinessException("转出账户状态异常，不能转账");
         }
 
         if(!Integer.valueOf(1).equals(toAccount.getStatus())) {
-            throw new RuntimeException("转入账户状态异常，不能转账");
+            throw new BusinessException("转入账户状态异常，不能转账");
         }
 
         if(fromAccount.getBalance().compareTo(amount) < 0) {
-            throw new RuntimeException("余额不足");
+            throw new BusinessException("余额不足");
         }
 
         BigDecimal fromNewBalance = fromAccount.getBalance().subtract(amount);
@@ -262,7 +263,7 @@ public class AccountServiceImpl implements AccountService {
         int toRows = accountMapper.updateBalanceByAccountNo(toAccount);
 
         if(fromRows != 1 || toRows != 1) {
-            throw new RuntimeException("转账失败，账户余额更新异常");
+            throw new BusinessException("转账失败，账户余额更新异常");
         }  // 影响行数大于1
 
         TransactionRecord outRecord = buildTransactionRecord(
@@ -287,7 +288,7 @@ public class AccountServiceImpl implements AccountService {
         int inRecordRows = transactionRecordMapper.insert(inRecord);
 
         if(outRecordRows != 1 || inRecordRows != 1) {
-            throw new RuntimeException("转账失败，交易流水生成异常");
+            throw new BusinessException("转账失败，交易流水生成异常");
         }
 
         return toVO(fromAccount);
@@ -296,17 +297,17 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public AccountVO freezeAccount(String accountNo) {
         if(accountNo == null || accountNo.trim().isEmpty()) {
-            throw new RuntimeException("账号不能为空");
+            throw new BusinessException("账号不能为空");
         }
 
         Account account = accountMapper.selectByAccountNo(accountNo);
 
         if(account == null) {
-            throw new RuntimeException("账户不存在");
+            throw new BusinessException("账户不存在");
         }
 
         if(Integer.valueOf(0).equals(account.getStatus())) {
-            throw new RuntimeException("账户已经被冻结");
+            throw new BusinessException("账户已经被冻结");
         }
 
         account.setStatus(0);
@@ -315,7 +316,7 @@ public class AccountServiceImpl implements AccountService {
         int rows = accountMapper.updateStatusByAccountNo(account);
 
         if(rows != 1) {
-            throw new RuntimeException("冻结账户失败");
+            throw new BusinessException("冻结账户失败");
         }
 
         return toVO(account);
@@ -324,17 +325,17 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public AccountVO unfreezeAccount(String accountNo) {
         if(accountNo == null || accountNo.trim().isEmpty()) {
-            throw new RuntimeException("账号不能为空");
+            throw new BusinessException("账号不能为空");
         }
 
         Account account = accountMapper.selectByAccountNo(accountNo);
 
         if(account == null) {
-            throw new RuntimeException("账户不存在");
+            throw new BusinessException("账户不存在");
         }
 
         if(Integer.valueOf(1).equals(account.getStatus())) {
-            throw new RuntimeException("账户已经是正常状态");
+            throw new BusinessException("账户已经是正常状态");
         }
 
         account.setStatus(1);
@@ -343,7 +344,7 @@ public class AccountServiceImpl implements AccountService {
         int rows = accountMapper.updateStatusByAccountNo(account);
 
         if(rows != 1) {
-            throw new RuntimeException("冻结账户失败");
+            throw new BusinessException("冻结账户失败");
         }
 
         return toVO(account);

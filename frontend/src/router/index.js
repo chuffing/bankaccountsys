@@ -8,6 +8,7 @@ import AccountQueryView from '@/views/AccountQueryView.vue'
 import MoneyOperationView from '@/views/MoneyOperationView.vue'
 import TransferView from '@/views/TransferView.vue'
 import TransactionRecordView from '@/views/TransactionRecordView.vue'
+import CreateUserView from "@/views/CreateUserView.vue";
 
 const router = createRouter({
   history: createWebHistory(),
@@ -33,7 +34,10 @@ const router = createRouter({
         },
         {
           path: 'account/create',
-          component: AccountCreateView
+          component: AccountCreateView,
+          meta: {
+            roles: ['ADMIN', 'TELLER']
+          }
         },
         {
           path: 'account/query',
@@ -41,15 +45,28 @@ const router = createRouter({
         },
         {
           path: 'account/money',
-          component: MoneyOperationView
+          component: MoneyOperationView,
+          meta: {
+            roles: ['ADMIN', 'TELLER']
+          }
         },
         {
           path: 'transfer',
-          component: TransferView
+          component: TransferView,
+          meta: {
+            roles: ['ADMIN', 'TELLER']
+          }
         },
         {
           path: 'records',
           component: TransactionRecordView
+        },
+        {
+          path: 'users/create',
+          component: CreateUserView,
+          meta: {
+            roles: ['ADMIN']
+          }
         }
       ]
     }
@@ -58,6 +75,17 @@ const router = createRouter({
 
 router.beforeEach((to) => {
   const token = localStorage.getItem('token')
+  const userInfoStr = localStorage.getItem('userInfo')
+
+  let userInfo = {}
+
+  if (userInfoStr) {
+    try {
+      userInfo = JSON.parse(userInfoStr)
+    } catch (error) {
+      userInfo = {}
+    }
+  }
 
   if (to.meta.requiresAuth && !token) {
     return '/login'
@@ -65,6 +93,14 @@ router.beforeEach((to) => {
 
   if (to.path === '/login' && token) {
     return '/dashboard'
+  }
+
+  if (to.meta.roles) {
+    const currentRole = userInfo.role
+
+    if (!to.meta.roles.includes(currentRole)) {
+      return '/dashboard'
+    }
   }
 
   return true

@@ -1,7 +1,10 @@
 package org.example.bank.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.example.bank.annotation.RequireRole;
 import org.example.bank.common.Result;
+import org.example.bank.dto.CreateUserRequest;
 import org.example.bank.dto.LoginRequest;
 import org.example.bank.service.UserService;
 import org.example.bank.vo.LoginVO;
@@ -21,5 +24,12 @@ public class UserController {
     public Result<LoginVO> login(@RequestBody LoginRequest request) {
         LoginVO loginVO = userService.login(request);
         return Result.success(loginVO);
+    }
+
+    @RequireRole({"ADMIN"})
+    @PostMapping
+    public Result<Void> createUser(@RequestBody @Valid CreateUserRequest request) {
+        userService.createUser(request);
+        return Result.success(null);
     }
 }
